@@ -1,0 +1,328 @@
+-- [[ zxtata | PRO SCRIPT - Final Version ]] --
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Camera = workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+
+-- ตัวแปรการตั้งค่า
+local ESP_Enabled = false
+local Tracer_Enabled = false
+local MaxDistance = 4000 -- ปรับระดับการมองเห็นได้ถึง 4000
+local CorrectKey = "007"
+
+---------------------------------------------------------
+-- 1. หน้าต่างใส่รหัสผ่าน (Key System: 007)
+---------------------------------------------------------
+local KeyGui = Instance.new("ScreenGui")
+KeyGui.Name = "zxtata_KeyGui"
+KeyGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+KeyGui.ResetOnSpawn = false
+
+local KeyFrame = Instance.new("Frame")
+KeyFrame.Name = "KeyFrame"
+KeyFrame.Parent = KeyGui
+KeyFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+KeyFrame.Position = UDim2.new(0.5, -130, 0.4, -60)
+KeyFrame.Size = UDim2.new(0, 260, 0, 140)
+KeyFrame.Active = true
+KeyFrame.Draggable = true
+
+local KeyCorner = Instance.new("UICorner")
+KeyCorner.CornerRadius = UDim.new(0, 8)
+KeyCorner.Parent = KeyFrame
+
+-- กรอบสีขาว
+local KeyStroke = Instance.new("UIStroke")
+KeyStroke.Color = Color3.fromRGB(255, 255, 255)
+KeyStroke.Thickness = 1.5
+KeyStroke.Parent = KeyFrame
+
+local KeyTitle = Instance.new("TextLabel")
+KeyTitle.Parent = KeyFrame
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Position = UDim2.new(0, 0, 0, 10)
+KeyTitle.Size = UDim2.new(1, 0, 0, 25)
+KeyTitle.Font = Enum.Font.SourceSansBold
+KeyTitle.Text = "🔑 KEY SYSTEM (007)"
+KeyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyTitle.TextSize = 16
+
+local KeyInput = Instance.new("TextBox")
+KeyInput.Parent = KeyFrame
+KeyInput.BackgroundColor3 = Color3.fromRGB(28, 30, 38)
+KeyInput.Position = UDim2.new(0.1, 0, 0.35, 0)
+KeyInput.Size = UDim2.new(0.8, 0, 0, 30)
+KeyInput.Font = Enum.Font.SourceSans
+KeyInput.PlaceholderText = "กรอกรหัสผ่าน..."
+KeyInput.Text = ""
+KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyInput.TextSize = 14
+
+local KeyInputCorner = Instance.new("UICorner")
+KeyInputCorner.CornerRadius = UDim.new(0, 6)
+KeyInputCorner.Parent = KeyInput
+
+local KeySubmit = Instance.new("TextButton")
+KeySubmit.Parent = KeyFrame
+KeySubmit.BackgroundColor3 = Color3.fromRGB(40, 45, 55)
+KeySubmit.Position = UDim2.new(0.1, 0, 0.65, 0)
+KeySubmit.Size = UDim2.new(0.8, 0, 0, 30)
+KeySubmit.Font = Enum.Font.SourceSansBold
+KeySubmit.Text = "ยืนยัน / VERIFY"
+KeySubmit.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeySubmit.TextSize = 14
+
+local KeySubmitCorner = Instance.new("UICorner")
+KeySubmitCorner.CornerRadius = UDim.new(0, 6)
+KeySubmitCorner.Parent = KeySubmit
+
+---------------------------------------------------------
+-- 2. หน้าต่างหลัก (Main GUI - กรอบสีขาว)
+---------------------------------------------------------
+local MainGui = Instance.new("ScreenGui")
+MainGui.Name = "zxtata_MainGui"
+MainGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+MainGui.ResetOnSpawn = false
+MainGui.Enabled = false
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = MainGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+MainFrame.Position = UDim2.new(0.5, -175, 0.35, -100)
+MainFrame.Size = UDim2.new(0, 350, 0, 210)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 8)
+MainCorner.Parent = MainFrame
+
+-- กรอบสีขาว
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(255, 255, 255)
+MainStroke.Thickness = 1.5
+MainStroke.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Parent = MainFrame
+Title.BackgroundTransparency = 1
+Title.Position = UDim2.new(0, 15, 0, 10)
+Title.Size = UDim2.new(1, -30, 0, 25)
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = "zxtata | PRO SCRIPT"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local ButtonHolder = Instance.new("Frame")
+ButtonHolder.Parent = MainFrame
+ButtonHolder.BackgroundTransparency = 1
+ButtonHolder.Position = UDim2.new(0, 15, 0, 45)
+ButtonHolder.Size = UDim2.new(1, -30, 1, -55)
+
+local HolderLayout = Instance.new("UIListLayout")
+HolderLayout.Parent = ButtonHolder
+HolderLayout.Padding = UDim.new(0, 8)
+
+-- ฟังก์ชันสร้างปุ่ม Toggle
+local function CreateToggle(text, callback)
+    local toggleFrame = Instance.new("Frame")
+    toggleFrame.Parent = ButtonHolder
+    toggleFrame.BackgroundColor3 = Color3.fromRGB(25, 27, 34)
+    toggleFrame.Size = UDim2.new(1, 0, 0, 40)
+
+    local tfCorner = Instance.new("UICorner")
+    tfCorner.CornerRadius = UDim.new(0, 6)
+    tfCorner.Parent = toggleFrame
+
+    local label = Instance.new("TextLabel")
+    label.Parent = toggleFrame
+    label.BackgroundTransparency = 1
+    label.Position = UDim2.new(0, 12, 0, 0)
+    label.Size = UDim2.new(0.7, 0, 1, 0)
+    label.Font = Enum.Font.SourceSans
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(220, 220, 220)
+    label.TextSize = 14
+    label.TextXAlignment = Enum.TextXAlignment.Left
+
+    local switchBtn = Instance.new("TextButton")
+    switchBtn.Parent = toggleFrame
+    switchBtn.BackgroundColor3 = Color3.fromRGB(50, 52, 60)
+    switchBtn.Position = UDim2.new(1, -45, 0.5, -10)
+    switchBtn.Size = UDim2.new(0, 36, 0, 20)
+    switchBtn.Text = ""
+
+    local switchCorner = Instance.new("UICorner")
+    switchCorner.CornerRadius = UDim.new(1, 0)
+    switchCorner.Parent = switchBtn
+
+    local state = false
+    switchBtn.MouseButton1Click:Connect(function()
+        state = not state
+        switchBtn.BackgroundColor3 = state and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(50, 52, 60)
+        callback(state)
+    end)
+end
+
+-- สร้างเมนูตามคำสั่ง
+CreateToggle("1. ESP มองทะลุ (กรอบฟ้า + HP แดง)", function(state)
+    ESP_Enabled = state
+end)
+
+CreateToggle("2. เส้นบอกตำแหน่ง (Tracer ไว้บนจอ)", function(state)
+    Tracer_Enabled = state
+end)
+
+---------------------------------------------------------
+-- 3. ระบบยืนยันรหัส 007
+---------------------------------------------------------
+KeySubmit.MouseButton1Click:Connect(function()
+    if KeyInput.Text == CorrectKey then
+        KeyGui:Destroy()
+        MainGui.Enabled = true
+    else
+        KeyInput.Text = ""
+        KeyInput.PlaceholderText = "รหัสผิด! (ลอง 007)"
+    end
+end)
+
+---------------------------------------------------------
+-- 4. ระบบ ESP + Tracer (ระยะ 4000 เมตร)
+---------------------------------------------------------
+local ESP_Cache = {}
+
+local function removePlayerESP(player)
+    if ESP_Cache[player] then
+        if ESP_Cache[player].Highlight then ESP_Cache[player].Highlight:Destroy() end
+        if ESP_Cache[player].Billboard then ESP_Cache[player].Billboard:Destroy() end
+        if ESP_Cache[player].Tracer then ESP_Cache[player].Tracer:Remove() end
+        ESP_Cache[player] = nil
+    end
+end
+
+local function setupPlayerESP(player)
+    if player == LocalPlayer then return end
+    removePlayerESP(player)
+
+    local cache = {}
+
+    -- เส้น Tracer สีฟ้า (ออกจากด้านบนจอ)
+    local line = Drawing.new("Line")
+    line.Color = Color3.fromRGB(0, 170, 255)
+    line.Thickness = 1.5
+    line.Transparency = 1
+    line.Visible = false
+    cache.Tracer = line
+
+    local function onChar(char)
+        if not char then return end
+        local hrp = char:WaitForChild("HumanoidRootPart", 5)
+        if not hrp then return end
+
+        -- กรอบตัวผู้เล่น (Highlight สีฟ้า)
+        local highlight = Instance.new("Highlight")
+        highlight.FillColor = Color3.fromRGB(0, 170, 255)
+        highlight.OutlineColor = Color3.fromRGB(0, 255, 255)
+        highlight.FillTransparency = 0.5
+        highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+        highlight.Enabled = false
+        highlight.Parent = char
+        cache.Highlight = highlight
+
+        -- แสดงชื่อ + ระยะ (เช่น 100m) และหลอด HP แดง
+        local billboard = Instance.new("BillboardGui")
+        billboard.Adornee = hrp
+        billboard.Size = UDim2.new(4, 0, 5.5, 0)
+        billboard.AlwaysOnTop = true
+        billboard.Enabled = false
+        billboard.Parent = hrp
+
+        local infoLabel = Instance.new("TextLabel")
+        infoLabel.BackgroundTransparency = 1
+        infoLabel.Position = UDim2.new(0, 0, -0.25, 0)
+        infoLabel.Size = UDim2.new(1, 0, 0.2, 0)
+        infoLabel.Font = Enum.Font.SourceSansBold
+        infoLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        infoLabel.TextSize = 13
+        infoLabel.Parent = billboard
+        cache.InfoLabel = infoLabel
+
+        -- หลอด HP สีแดงไว้ข้างๆ กรอบ
+        local hpBg = Instance.new("Frame")
+        hpBg.Size = UDim2.new(0.06, 0, 1, 0)
+        hpBg.Position = UDim2.new(-0.12, 0, 0, 0)
+        hpBg.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        hpBg.BorderSizePixel = 0
+        hpBg.Parent = billboard
+
+        local hpBar = Instance.new("Frame")
+        hpBar.Size = UDim2.new(1, 0, 1, 0)
+        hpBar.BackgroundColor3 = Color3.fromRGB(255, 0, 0) -- สีแดง
+        hpBar.BorderSizePixel = 0
+        hpBar.Parent = hpBg
+        cache.HpBar = hpBar
+
+        cache.Billboard = billboard
+    end
+
+    if player.Character then onChar(player.Character) end
+    player.CharacterAdded:Connect(onChar)
+    ESP_Cache[player] = cache
+end
+
+Players.PlayerAdded:Connect(setupPlayerESP)
+Players.PlayerRemoving:Connect(removePlayerESP)
+for _, p in pairs(Players:GetPlayers()) do setupPlayerESP(p) end
+
+RunService.RenderStepped:Connect(function()
+    local myChar = LocalPlayer.Character
+    local myHrp = myChar and myChar:FindFirstChild("HumanoidRootPart")
+
+    for p, cache in pairs(ESP_Cache) do
+        local char = p.Character
+        if char and char:FindFirstChild("HumanoidRootPart") and char:FindFirstChild("Humanoid") and char.Humanoid.Health > 0 and myHrp then
+            local hrp = char.HumanoidRootPart
+            local hum = char.Humanoid
+            local distance = math.floor((myHrp.Position - hrp.Position).Magnitude)
+
+            if distance <= MaxDistance then
+                if cache.Highlight then cache.Highlight.Enabled = ESP_Enabled end
+                if cache.Billboard then 
+                    cache.Billboard.Enabled = ESP_Enabled 
+                    if ESP_Enabled then
+                        cache.InfoLabel.Text = p.DisplayName .. " [" .. distance .. "m]"
+                        local hpRatio = math.clamp(hum.Health / hum.MaxHealth, 0, 1)
+                        cache.HpBar.Size = UDim2.new(1, 0, hpRatio, 0)
+                        cache.HpBar.Position = UDim2.new(0, 0, 1 - hpRatio, 0)
+                    end
+                end
+
+                if cache.Tracer then
+                    if Tracer_Enabled then
+                        local screenPos, onScreen = Camera:WorldToViewportPoint(hrp.Position)
+                        if onScreen then
+                            cache.Tracer.From = Vector2.new(Camera.ViewportSize.X / 2, 0) -- ไว้บนสุดของจอ
+                            cache.Tracer.To = Vector2.new(screenPos.X, screenPos.Y)
+                            cache.Tracer.Visible = true
+                        else
+                            cache.Tracer.Visible = false
+                        end
+                    else
+                        cache.Tracer.Visible = false
+                    end
+                end
+            else
+                if cache.Highlight then cache.Highlight.Enabled = false end
+                if cache.Billboard then cache.Billboard.Enabled = false end
+                if cache.Tracer then cache.Tracer.Visible = false end
+            end
+        else
+            if cache.Highlight then cache.Highlight.Enabled = false end
+            if cache.Billboard then cache.Billboard.Enabled = false end
+            if cache.Tracer then cache.Tracer.Visible = false end
+        end
+    end
+end)
